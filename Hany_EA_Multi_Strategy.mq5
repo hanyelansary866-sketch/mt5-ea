@@ -1,82 +1,75 @@
 // Hany_EA_Multi_Strategy.mq5
-// A multi-strategy trading Expert Advisor for MetaTrader 5
+// Multi-Strategy Expert Advisor Implementation
 
-// Constants for indicators
-input int rsiPeriod = 14;
-input int stochasticKPeriod = 5;
-input int stochasticDPeriod = 3;
-input int movingAveragePeriod = 50;
+// Default parameters
+input double startLot = 0.1;
+input double continueLot = 0.1;
+input ENUM_TIMEFRAMES bigTimeFrame = PERIOD_H4;
+input ENUM_TIMEFRAMES smallTimeFrame = PERIOD_M15;
+input double gapBetweenOrders = 100; // in pips
+input int stochLowerLevel = 20;
+input int stochUpperLevel = 80;
+input int rsiLowerLevel = 30;
+input int rsiUpperLevel = 70;
 
-// Variables
-double rsiValue, stochK, stochD;
+// Indicator handles
+int stochHandle, rsiHandle;
+double stoch[], rsi[];
 
 // Initialization function
 int OnInit() {
-    // Initialize indicators and info panel
+    stochHandle = iStochastic(NULL, bigTimeFrame, 5, 3, 3, MODE_SMA, 0);
+    rsiHandle = iRSI(NULL, bigTimeFrame, 14);
+    // Initialize other components and variables here
     return INIT_SUCCEEDED;
 }
 
 // Deinitialization function
 void OnDeinit(const int reason) {
-    // Cleanup resources
+    // Cleanup code
 }
 
-// The main trading function
+// Main loop function
 void OnTick() {
-    // Get indicator values
-    rsiValue = iRSI(NULL, 0, rsiPeriod, PRICE_CLOSE);
-    stochK = iStochastic(NULL, 0, stochasticKPeriod, stochasticDPeriod, 0, 0);
-    stochD = iStochastic(NULL, 0, stochasticKPeriod, stochasticDPeriod, 1, 0);
+    // Call the strategy functions
+    SidewaysStrategy();
+    BuyTrendStrategy();
+    SellTrendStrategy();
+    // Update information panel
+    UpdateInfoPanel();
+}
 
-    // Check for different market conditions
-    if (isSidewaysMarket()) {
-        handleSidewaysMarket();
-    } else if (isUptrendMarket()) {
-        handleBuyTrade();
-    } else if (isDowntrendMarket()) {
-        handleSellTrade();
+// Sideways (Buy/Sell) Strategy
+void SidewaysStrategy() {
+    // Get Stochastic and RSI values
+    CopyBuffer(stochHandle, 0, 0, 1, stoch);
+    CopyBuffer(rsiHandle, 0, 0, 1, rsi);
+
+    double stochK = stoch[0];
+    double stochD = stoch[1];
+    double currentRsi = rsi[0];
+
+    if (stochK > 35 && stochK < 65) {
+        // Entry Conditions
+        if (currentRsi < rsiLowerLevel && stochK < stochLowerLevel) {
+            // Buy Order Logic
+        } else if (currentRsi > rsiUpperLevel && stochK > stochUpperLevel) {
+            // Sell Order Logic
+        }
     }
-
-    // Update info panel display
-    updateInfoPanel();
 }
 
-// Function to check if the market is sideways
-bool isSidewaysMarket() {
-    // Implement logic for sideways market detection
-    return false; // Placeholder
+// Sell Trend Strategy
+void SellTrendStrategy() {
+    // Implement Sell Trend Logic
 }
 
-// Function to handle trading in a sideways market
-void handleSidewaysMarket() {
-    // Implement order management for sideways strategies
+// Buy Trend Strategy
+void BuyTrendStrategy() {
+    // Implement Buy Trend Logic
 }
 
-// Function to check if the market is in an uptrend
-bool isUptrendMarket() {
-    // Implement logic for trend detection
-    return false; // Placeholder
+// Update information panel function
+void UpdateInfoPanel() {
+    // Implement Information Panel Display Logic
 }
-
-// Function to handle buy trades
-void handleBuyTrade() {
-    // Implement order management for buy trades
-}
-
-// Function to check if the market is in a downtrend
-bool isDowntrendMarket() {
-    // Implement logic for trend detection
-    return false; // Placeholder
-}
-
-// Function to handle sell trades
-void handleSellTrade() {
-    // Implement order management for sell trades
-}
-
-// Function to update the info panel
-void updateInfoPanel() {
-    // Implement logic to display relevant information on the panel
-}
-
-// Additional functions for order management, etc.
